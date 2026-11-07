@@ -29,33 +29,33 @@ $signedToken = new SignedToken(new Signer('secret_used_to_sign_tokens'));
 The `create` method returns a URL-safe signed token. The first parameter is a string identifying what the token is for and the second parameter is the number of seconds the token should be valid for. The optional third parameter is an array of metadata (string keys with string or integer values) that binds additional data to the token.
 
 ```php
-$token = $signedToken->create('password-reset', 3600);
+$token = $signedToken->create("password-reset:{$user->getId()}", 3600);
 
 // You can also bind metadata to the token
 
 $token = $signedToken->create(
-	'password-reset', 
-	3600, 
-	['user' => $user->getId(), 'action' => $user->getActionToken()]
+	"password-reset:{$user->getId()}",
+	3600,
+	['action_token' => $user->getActionToken()]
 );
 ```
 
 > Make sure that the identifier and metadata uniquely identify both the purpose of the token and the subject it belongs to so that a token can't be reused for another purpose or user.
 {.warning}
 
-> Note: Tokens can be used any number of times until they expire. If you need to invalidate a token once it has been used then you can bind it to a value that changes, such as the Gatekeeper [action token](:base_url:/docs/:version:/security:gatekeeper), and regenerate the value upon a successful action.
+> Note: Tokens can be used any number of times until they expire. If you need to invalidate a token once it has been used then you can bind it to a value that changes, such as the Gatekeeper [action token](:base_url:/docs/:version:/security:gatekeeper#users_and_groups:users), and regenerate the value upon a successful action.
 
 The `validate` method returns `true` if the token is valid and hasn't expired and `false` if not. The identifier and metadata must be the same as the ones used when creating the token.
 
 ```php
-$valid = $signedToken->validate($token, 'password-reset');
+$valid = $signedToken->validate($token, "password-reset:{$user->getId()}");
 
 // The same metadata that was used when creating the token is required for validation
 
 $valid = $signedToken->validate(
-	$token, 
-	'password-reset', 
-	['user' => $user->getId(), 'action' => $user->getActionToken()]
+	$token,
+	"password-reset:{$user->getId()}",
+	['action_token' => $user->getActionToken()]
 );
 ```
 
@@ -64,13 +64,13 @@ $valid = $signedToken->validate(
 The `validateOrThrow` method works the same way but throws a `TokenException` instead of returning `false`.
 
 ```php
-$signedToken->validateOrThrow($token, 'password-reset');
+$signedToken->validateOrThrow($token, "password-reset:{$user->getId()}");
 
 // The same metadata that was used when creating the token is required for validation
 
 $signedToken->validateOrThrow(
-	$token, 
-	'password-reset', 
-	['user' => $user->getId(), 'action' => $user->getActionToken()]
+	$token,
+	"password-reset:{$user->getId()}",
+	['action_token' => $user->getActionToken()]
 );
 ```
