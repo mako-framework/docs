@@ -50,6 +50,8 @@ The `validate` method returns `true` if the token is valid and hasn't expired an
 ```php
 $valid = $signedToken->validate($token, 'password-reset');
 
+// The same metadata that was used when creating the token is required for validation
+
 $valid = $signedToken->validate(
 	$token, 
 	'password-reset', 
@@ -62,6 +64,10 @@ $valid = $signedToken->validate(
 The `validateOrThrow` method works the same way but throws a `TokenException` instead of returning `false`.
 
 ```php
+$signedToken->validateOrThrow($token, 'password-reset');
+
+// The same metadata that was used when creating the token is required for validation
+
 $signedToken->validateOrThrow(
 	$token, 
 	'password-reset', 
