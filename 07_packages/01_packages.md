@@ -55,6 +55,8 @@ The example file below only contains the bare minimum so head over to the [compo
 }
 ```
 
+> The `$packageName` property must match the `name` in your package's `composer.json` file. This ensures that published configuration files are placed in the directory used by the package's file namespace.
+
 --------------------------------------------------------
 
 ### <a id="configuration_i18n_and_views" href="#configuration_i18n_and_views">Configuration, i18n and views</a>
