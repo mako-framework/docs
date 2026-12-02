@@ -7,6 +7,7 @@
 	- [Nested arrays](#usage:nested_arrays)
 	- [Conditional rules](#usage:conditional_rules)
 	- [Rules with dynamic arguments](#usage:rules_with_dynamic_arguments)
+	- [Rule combinators](#usage:rule_combinators)
 * [Validation rules](#validation_rules)
 	- [Base rules](#validation_rules:base)
 	- [Database rules](#validation_rules:database)
@@ -132,6 +133,55 @@ $rules = [
 	'category' => ['required', 'in([' . implode(',', $this->getCategoryIds()) . '])'],
 ];
 ```
+
+#### <a id="usage:rule_combinators" href="#usage:rule_combinators">Rule combinators</a>
+
+Rule combinators let you group rules and control how many of them must pass. Mako includes three combinators:
+
+| Combinator | Description |
+|------------|-------------|
+| `AllOf`    | All of the rules must pass. |
+| `AnyOf`    | At least one of the rules must pass. |
+| `OneOf`    | Exactly one of the rules must pass. |
+
+For example, you can use `AnyOf` to accept either an email address or a URL:
+
+```php
+use mako\validator\rules\combinators\AnyOf;
+
+$rules = [
+	'contact' => ['required', new AnyOf('email', 'url')],
+];
+```
+
+You can use `AllOf` to group rules that must all pass:
+
+```php
+use mako\validator\rules\combinators\AllOf;
+
+$rules = [
+	'username' => ['required', new AllOf('alpha_dash', 'min_length(4)', 'max_length(20)')],
+];
+```
+
+Unlike `AnyOf`, the `OneOf` combinator fails if more than one rule passes:
+
+```php
+use mako\validator\rules\combinators\OneOf;
+
+$rules = [
+	'code' => ['required', new OneOf('alpha', 'numeric')],
+];
+```
+
+In this example, `abc` and `123` pass, while `abc123` fails because it matches neither rule. If a value matches more than one rule in a `OneOf` combinator, it will also fail.
+
+You can pass rule strings and rule objects to a combinator, including rules built with the `mako\f` helper.
+
+> Rules inside a combinator follow the same empty-field behavior as other rules. A skipped rule is counted as passing, so add `required` separately when the field must be present and non-empty.
+{.warning}
+
+All rules in a combinator are evaluated. When a combinator fails, the errors from its failing rules are combined into one message. If `OneOf` fails because more than one rule passed, it returns its own error message instead.
 
 --------------------------------------------------------
 
