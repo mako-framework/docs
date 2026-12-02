@@ -9,6 +9,9 @@
 * [Querying](#querying)
 	- [Basics](#querying:basics)
 	- [Fetching data](#querying:fetching_data)
+* [Parameter types](#parameter_types)
+	- [Sensitive strings](#parameter_types:sensitive_strings)
+	- [Large objects](#parameter_types:large_objects)
 * [Transactions](#transactions)
 	- [Basics](#transactions:basics)
 	- [Savepoints](#transactions:savepoints)
@@ -154,6 +157,58 @@ if ($stream !== null) {
 	fclose($stream);
 }
 ```
+
+--------------------------------------------------------
+
+### <a id="parameter_types" href="#parameter_types">Parameter types</a>
+
+Mako provides special types that can be used when binding parameters to a query.
+
+#### <a id="parameter_types:sensitive_strings" href="#parameter_types:sensitive_strings">Sensitive strings</a>
+
+You can use the `SensitiveString` type when binding a value that should not appear in Mako's query log or in the query included in a database exception.
+
+```php
+use mako\database\types\SensitiveString;
+
+$connection->query(
+	'INSERT INTO `api_credentials` (`user_id`, `token`) VALUES (?, ?)',
+	[$userId, new SensitiveString($token)]
+);
+```
+
+The value is sent to the database as a string, but the query log and the query included in a database exception will contain the type's class name instead of the value. You can also pass `null`, which will be bound as SQL `NULL`.
+
+Sensitive strings can also be used with the query builder:
+
+```php
+$credential = $connection->getQuery()
+->table('api_credentials')
+->where('token', '=', new SensitiveString($token))
+->first();
+```
+
+> `SensitiveString` does not encrypt or hash the value. It only keeps the value out of Mako's query log and the query included in a database exception.
+{.warning}
+
+#### <a id="parameter_types:large_objects" href="#parameter_types:large_objects">Large objects</a>
+
+You can use the `LargeObject` type to bind a value as a PDO large object. This is useful when storing binary data from a stream.
+
+```php
+use mako\database\types\LargeObject;
+
+$stream = fopen('image.jpg', 'rb');
+
+$connection->query(
+	'INSERT INTO `images` (`image`) VALUES (?)',
+	[new LargeObject($stream)]
+);
+
+fclose($stream);
+```
+
+See the `Connection::blob()` method above for an example of reading a blob column as a stream.
 
 --------------------------------------------------------
 

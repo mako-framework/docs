@@ -801,7 +801,7 @@ $user->delete();
 
 #### <a id="traits:sensitive_strings" href="#traits:sensitive_strings">Sensitive strings</a>
 
-Sometimes you'll have strings that you don't want to show up in the query log or in exception messages. You can use the `SensitiveStringTrait` trait to hide them from logged queries.
+Sometimes you'll have strings that you don't want to show up in the query log or in the query included in a database exception. You can use the `SensitiveStringTrait` trait to hide them when inserting or updating records.
 
 ```php
 <?php
@@ -816,6 +816,30 @@ class Article extends ORM
 	protected array $sensitiveStrings = ['token'];
 }
 ```
+
+Values assigned to the `token` column will now automatically be wrapped in a `SensitiveString` when the record is inserted or updated.
+
+```php
+$article = new Article;
+
+$article->title = 'My article';
+$article->token = $token;
+
+$article->save();
+```
+
+The trait only wraps the values being inserted or updated. If you use a sensitive value in a `where` clause or another query parameter, you must wrap it yourself:
+
+```php
+use mako\database\types\SensitiveString;
+
+$article = (new Article)
+->where('token', '=', new SensitiveString($token))
+->first();
+```
+
+> The trait does not encrypt or hash values, and it does not exclude them from array or JSON representations. You can use the `$protected` property to exclude columns from those representations.
+{.warning}
 
 #### <a id="traits:timestamped" href="#traits:timestamped">Timestamped</a>
 
