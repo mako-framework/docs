@@ -5,6 +5,7 @@
 * [Basics](#basics)
 * [Configuration, i18n and views](#configuration_i18n_and_views)
 	- [Overriding configuration, i18n and views](#configuration_i18n_and_views:overriding_configuration_i18n_and_views)
+* [Services](#services)
 * [Commands](#commands)
 * [Package installation](#package_installation)
 * [Publishing packages](#publishing_packages)
@@ -93,6 +94,46 @@ Sometimes you might want to modify the configuration, i18n strings or views of a
 Lets say you have a packaged named `acme-foo` with a config file you want to modify. Just copy the file into `app/config/packages/acme-foo` and the application will load your copy instead of the one located in the package. This makes it possible to update the package while keeping your custom settings. The same convention also works for i18n and view files.
 
 > You can also override the default Mako error views using this method. Just create a `app/resources/views/packages/mako-error` directory and add a file named `404.tpl.php` to create your own custom 404 template.
+
+--------------------------------------------------------
+
+### <a id="services" href="#services">Services</a>
+
+Packages can register services in the application's dependency injection container using the `$services` property.
+
+```php
+<?php
+
+namespace acme\foo;
+
+use acme\foo\services\FooService;
+use acme\foo\services\FooWebService;
+use acme\foo\services\FooCliService;
+use mako\application\Package;
+
+class FooPackage extends Package
+{
+	protected string $packageName = 'acme/foo';
+
+	protected array $services = [
+		'core' => [
+			FooService::class,
+		],
+		'web' => [
+			FooWebService::class,
+		],
+		'cli' => [
+			FooCliService::class,
+		],
+	];
+}
+```
+
+Services listed under `core` are registered whenever the package is booted. Services listed under `web` are registered when running the web application, while services listed under `cli` are registered when running from the command line. Each service class must extend `mako\application\services\Service`.
+
+The package's resource namespaces are registered before its services, so the services can access the package's configuration. The package's `bootstrap` method is called after its services have been registered.
+
+> Package services are only registered when the package itself is booted. For example, services belonging to a package registered only for the web application will not be registered when running from the command line.
 
 --------------------------------------------------------
 
