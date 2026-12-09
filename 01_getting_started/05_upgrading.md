@@ -44,7 +44,10 @@ Since `.env` files are intended for development environments only, you may want 
 /*
  * Load .env if it exists and we're running in a dev or test environment.
  */
-if (in_array(getenv('MAKO_ENV'), ['dev', 'test'], true) && file_exists($dotenv = dirname(__DIR__) . '/.env')) {
+if (
+	in_array(getenv('MAKO_ENV'), ['dev', 'test'], true) 
+	&& file_exists($dotenv = dirname(__DIR__) . '/.env')
+) {
 	(new DotenvLoader)->load($dotenv);
 }
 ```
