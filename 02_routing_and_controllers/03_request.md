@@ -342,18 +342,6 @@ The `getMethod` method returns the request method used to access the resource.
 $method = $this->request->getMethod();
 ```
 
-The `getRealMethod` method returns the real request method used to access the resource.
-
-```php
-$method = $this->request->getRealMethod();
-```
-
-The `isFaked` method returns `true` if the request method method has been faked and `false` if not.
-
-```php
-$isFaked = $this->request->isFaked();
-```
-
 The `getUsername` method returns a basic HTTP authentication username or `null` if it isn't set.
 
 ```php

@@ -13,7 +13,6 @@
 	- [Assigning constraints](#route_constraints:assigning_constraints)
 * [Route groups](#route_groups)
 * [Reverse routing](#reverse_routing)
-* [Faking request methods](#faking_request_methods)
 
 --------------------------------------------------------
 
@@ -339,15 +338,3 @@ You can also pass parameters to your route URLs.
 ```php
 <a href="{{$urlBuilder->toRoute('articles.view', ['id' => 1])">Article</a>
 ```
-
---------------------------------------------------------
-
-### <a id="faking_request_methods" href="#faking_request_methods">Faking request methods</a>
-
-Most browsers only support sending `GET` and `POST` form requests. You can get around this limitation by performing a `POST` request including a `REQUEST_METHOD_OVERRIDE` field where you specify the request method you want to use.
-
-```php
-<input type="hidden" name="REQUEST_METHOD_OVERRIDE" value="DELETE">
-```
-
-Another solution is to send a `X-Http-Method-Override` header.
