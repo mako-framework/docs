@@ -312,3 +312,9 @@ The `sleepUntil` method will sleep until the specified time.
 ```php
 $sleeper->sleepUntil(new TimeImmutable('+10 minutes'));
 ```
+
+The `sleepFor` method will sleep for the duration specified by an instance of the `Time\Duration` class.
+
+```php
+$sleeper->sleepFor(Duration::fromMilliseconds(500)); // Equivalent to 0.5 seconds
+```
