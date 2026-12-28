@@ -32,9 +32,15 @@ The Mako rate limiter library offers two ways to enforce rate limits, depending 
 
 #### <a id="usage:middleware" href="#usage:middleware">Middleware</a>
 
-The following example demonstrates how to apply rate limiting to an API endpoint, restricting access based on either an authenticated user or a single IP address. The limit is set to 5 requests within a 24-hour window.
+The following example demonstrates how to apply rate limiting to an API endpoint using the default HTTP user context. The limit is set to 5 requests within a 24-hour window.
 
 If a user or IP exceeds this limit, the application will throw a `TooManyRequestsException`. This results in a `429 Too Many Requests` response, along with a `Retry-After` header that informs the client when they can attempt the request again.
+
+By default, the library includes an HTTP user context that allows you to rate-limit actions based on the ID of the authenticated user or the IP address of the client if the user isn't authenticated.
+
+When rate limiting by IP address, IPv4 addresses are handled individually while IPv6 addresses are grouped by their `/64` network. This helps prevent clients from circumventing rate limits by rotating through IPv6 addresses within the same network.
+
+IPv4-mapped IPv6 addresses are treated as their corresponding IPv4 addresses.
 
 The `resetAfter` parameter accepts a `DateInterval` instance or a valid [date time string](https://www.php.net/manual/en/datetime.formats.php#datetime.formats.relative).
 
