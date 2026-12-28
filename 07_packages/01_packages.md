@@ -5,6 +5,7 @@
 * [Basics](#basics)
 * [Configuration, i18n and views](#configuration_i18n_and_views)
 	- [Overriding configuration, i18n and views](#configuration_i18n_and_views:overriding_configuration_i18n_and_views)
+	- (Publishing package resources)[#configuration_i18n_and_views:publishing_package_resources]
 * [Services](#services)
 * [Commands](#commands)
 * [Package installation](#package_installation)
@@ -94,6 +95,52 @@ Sometimes you might want to modify the configuration, i18n strings or views of a
 Lets say you have a packaged named `acme-foo` with a config file you want to modify. Just copy the file into `app/config/packages/acme-foo` and the application will load your copy instead of the one located in the package. This makes it possible to update the package while keeping your custom settings. The same convention also works for i18n and view files.
 
 > You can also override the default Mako error views using this method. Just create a `app/resources/views/packages/mako-error` directory and add a file named `404.tpl.php` to create your own custom 404 template.
+
+#### <a id="configuration_i18n_and_views:publishing_package_resources" href="#configuration_i18n_and_views:publishing_package_resources">Publishing package resources</a>
+
+You can also use the `package:publish` command to copy a package's configuration files, language strings and views into your application.
+
+Let's say you've installed the `acme/foo` package using composer. You can publish its resources by running the following command from your project directory.
+
+```
+php app/reactor package:publish acme/foo
+```
+
+If you're creating a package, you can use the `extra.mako.publish` section of your package's `composer.json` file to specify which resources can be published.
+
+```json
+{
+	"extra": {
+		"mako": {
+			"publish": {
+				"config": true,
+				"views": false,
+				"i18n": false
+			}
+		}
+	}
+}
+```
+
+Resources set to `true` are published by default. Mako will skip resources set to `false` and let you know which flag to use to publish them (`--config`, `--views` or `--i18n`). Just leave out any resources you don't want to make available for publishing.
+
+In the example above, running the command without any flags will only copy the configuration files to `app/config/packages/acme-foo`. If you also want to publish the views, just add the `--views` flag.
+
+```
+php app/reactor package:publish acme/foo --views
+```
+
+Mako preserves the directory structure when copying views and language strings. For example, `resources/views/vista.tpl.php` is copied to `app/resources/views/packages/acme-foo/vista.tpl.php`. You can now edit your copy and still load the view using `acme-foo::vista`.
+
+To publish all the resources listed in the `publish` section, including those set to `false`, use the `--all` flag.
+
+```
+php app/reactor package:publish acme/foo --all
+```
+
+You can specify several package names separated by spaces. If you don't specify any, Mako will look for `mako/mcp`, `mako/repl` and `mako/toolbar` and publish resources from the ones you've installed.
+
+> Identical files are skipped silently. If your copy differs from the one in the package, Mako will let you know and leave your copy untouched. Use the `--confirm` flag if you want Mako to ask before overwriting each file or the `--force` flag to overwrite all differing files without asking.
 
 --------------------------------------------------------
 
