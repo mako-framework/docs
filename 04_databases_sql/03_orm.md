@@ -469,6 +469,30 @@ if (!$article->includes('comments')) {
 }
 ```
 
+#### Limiting related records per parent
+
+When eager loading relations you can use the `limitPerParent` method to limit the number of related records loaded for each parent.
+
+Let's say that we want to retrieve 24 manga along with the latest chapter of each.
+
+```php
+$mangas = (new Manga)->including([
+	'chapters' => static fn ($query) => $query->descending('number')->limitPerParent(1)
+])->limit(24)->all();
+```
+
+Using the `limit` method inside the closure would limit the total number of chapters retrieved to one. The `limitPerParent` method applies the limit independently to each manga.
+
+You can also pass an optional offset as the second argument. In the example below we'll skip the latest chapter of each manga and retrieve the three preceding chapters.
+
+```php
+$mangas = (new Manga)->including([
+	'chapters' => static fn ($query) => $query->descending('number')->limitPerParent(3, 1)
+])->limit(24)->all();
+```
+
+> The `limitPerParent` method is only available when eager loading `HasMany`, `HasManyPolymorphic` and `ManyToMany` relations and cannot be combined with `limit` or `offset` on the same relation.
+
 #### <a id="relations:counting_related_records" href="#relations:counting_related_records">Counting related records</a>
 
 Sometimes you'll want to count the number of related records without having to execute a second query. This can easily be achieved using the `withCountOf` method.
