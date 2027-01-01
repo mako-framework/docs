@@ -12,6 +12,8 @@
 	- [Date and time](#13.0-date_and_time)
 	- [Image processing](#13.0-image-processing)
 	- [Signer](#13.0-signer)
+* [13.1](#13.1)
+	- [Adapter managers](#13.1-adapter_managers)
 
 --------------------------------------------------------
 
@@ -394,3 +396,43 @@ The `Signer` class has been moved from the `mako\security` namespace to  the `ma
 {- use mako\security\Signer; -}
 {+ use mako\security\signer\Signer; +}
 ```
+
+### <a id="13.1" href="#13.1">13.1</a>
+
+This portion of the guide covers upgrading from Mako 13.0 to 13.1.
+
+See the [changelog](:base_url:/changelog) for a complete list of changes and new features.
+
+#### <a id="13.1-adapter_managers" href="#13.1-adapter_managers">Adapter managers</a>
+
+The `AdapterManager::extend()` method has been deprecated and will be removed in Mako 14.0.
+
+You can now configure custom cache stores and encrypters using their fully qualified class names directly in the configuration files.
+
+If you previously registered a custom cache store or encrypter using the `extend()` method, you can remove the registration and update the corresponding configuration.
+
+**Cache stores (`app/config/cache.php`)**
+
+```php{1}
+{- 'type' => 'custom', -}
+{+ 'type' => \app\cache\CustomStore::class, +}
+```
+
+Custom cache stores must implement the `mako\cache\stores\StoreInterface` interface.
+
+**Encrypters (`app/config/crypto.php`)**
+
+```php{1}
+{- 'library' => 'custom', -}
+{+ 'library' => \app\security\CustomEncrypter::class, +}
+```
+
+Custom encrypters must implement the `mako\security\crypto\encrypters\EncrypterInterface` interface.
+
+Custom adapters are resolved through the dependency injection container. Configuration options are converted from `snake_case` to `camelCase` and passed to the constructor as named parameters.
+
+For example, the `key_derivation_iterations` configuration option will be passed to the `$keyDerivationIterations` constructor parameter.
+
+If your adapter requires more complex initialization, you can register a factory closure for the adapter class in the dependency injection container.
+
+> Existing configurations using the short names of built-in adapters will continue to work without any changes.
